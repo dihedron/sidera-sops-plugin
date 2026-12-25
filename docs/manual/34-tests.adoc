@@ -1,0 +1,6 @@
+== Tests
+
+* `internal/sops/sops_test.go` encrypts files with throwaway identities and checks the plugin through sidera's conformance harness, `sdktest.SecretSource`: the four formats, nested keys and lists, JSON values, several recipients, files changed without `sops`, another's file, key groups, plain and broken files, and paths and symlinks out of the project. It also checks that a file is read once per run, that the environment gives no key, and the parsing of locations (with the fuzz target `FuzzLocation`).
+* `internal/sops/lab_test.go` (`make lab`) encrypts a file with the `sops` program itself, and runs sidera with the plugin installed: the values reach a server, and none is in the output or the logbook.
+
+`make test` runs the first with coverage, `make fuzz` the fuzz targets.

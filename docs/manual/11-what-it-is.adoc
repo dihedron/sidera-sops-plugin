@@ -1,0 +1,23 @@
+== What the plugin is
+
+sidera-sops-plugin serves the secret backend `sops` to sidera: a course, a fleet or a parameter names a secret as `sops:FILE#KEY.PATH`, and the plugin reads it from a file of the project that https://getsops.io[SOPS] encrypted. The files can be committed next to the courses that use them: their keys are readable, their values are not.
+
+The plugin has no operations: it resolves references, and sidera does the rest. sidera reads each reference once per run, keeps the value in memory only, and masks it in every event, error and log line.
+
+=== What it needs
+
+* sidera 0.10.2 or later.
+* Files encrypted for an https://age-encryption.org[age] recipient, in YAML, JSON, `.env` or INI.
+* The age identity that opens them (<<Access to the files>>).
+
+It does not need the `sops` or `age` programs: those are for whoever writes the files. The plugin runs where sidera does: Linux, macOS or Windows, on amd64 or arm64.
+
+=== What a release holds
+
+Each release, on https://github.com/dihedron/sidera-sops-plugin/releases[GitHub], holds:
+
+* an archive for each platform, `sidera-sops-plugin_VERSION_OS_ARCH.tar.gz` (`.zip` for Windows), with the binary `sidera-sops`, the licence and the README;
+* the source archive, `sidera-sops-plugin_VERSION_source.tar.gz`;
+* a software bill of materials for each archive;
+* this manual, `sidera-sops-plugin-manual-VERSION.pdf`;
+* `checksums.txt`, the SHA-256 of every file above, and `checksums.txt.asc`, its signature.

@@ -1,0 +1,2 @@
+# Findings of govulncheck reviewed and accepted: one OSV id per line, then the
+# reason. scripts/govulncheck.sh fails on any finding that is not listed here.

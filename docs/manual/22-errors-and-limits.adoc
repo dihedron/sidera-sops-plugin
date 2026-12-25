@@ -1,0 +1,30 @@
+== Errors and limits
+
+A reference that cannot be resolved fails the operation that needed it with sidera's error kind `secret`. The message names the reference and the plugin, and says why with a kind of the plugin's own:
+
+[cols="1,3"]
+|===
+| Kind | What happened, and what to do
+
+| `not_found`
+| No such file in the project, or no value at the key. The message names both.
+
+| `permission`
+| None of the identities in `age_identity` is a recipient of the file, or the user who runs sidera may not read it. List the recipients at the end of the file, under `sops`, and add the controller's with `sops rotate --add-age`.
+
+| `invalid_argument`
+| The reference is not `FILE#KEY.PATH`, or names a file outside the project; the file is not encrypted, not of a supported format, or was changed without `sops` (its MAC does not match).
+|===
+
+An `age_identity` without a valid identity stops the plugin when the run starts, before any course runs.
+
+An error never holds a value, nor a part of the file or of an identity: the plugin leaves out the text of the library's own errors, which can.
+
+=== Limits
+
+* age only: PGP, cloud KMS and Vault recipients of a file are ignored, and a file with none of age cannot be opened.
+* No key groups: a file whose key is split among groups (Shamir's secret sharing) is refused.
+* One document per YAML file.
+* A key that holds a dot or a bracket cannot be named; name the mapping that holds it, which gives JSON, or rename the key.
+* A value is at most 64 KiB, as sidera takes.
+* The plugin reads; it never encrypts, edits or rotates a file.

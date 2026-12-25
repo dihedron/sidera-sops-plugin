@@ -1,0 +1,5 @@
+== Reference
+
+The settings of the plugin, as its manifest gives them to sidera. A setting whose type is `optional[…]` may be left out; one marked required must be given.
+
+include::generated/settings.adoc[]

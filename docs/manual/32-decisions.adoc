@@ -1,0 +1,7 @@
+== Decisions
+
+* **Not SOPS's `decrypt` package.** It is the one with a stable API, but it finds keys by itself: in the environment, in the home directory, through commands, and at the KMS or the Vault server that the file names. The plugin uses the packages below it, and opens a file's key only with the identities it was given. An update of the library may need changes here; the tests cover what the plugin uses.
+* **Age only.** PGP needs a `gpg-agent`, and a cloud's KMS needs credentials that a plugin with an empty environment does not have.
+* **JSON for what is not a string**, as sidera-vault-plugin does: one rule for numbers, booleans, mappings and lists.
+* **No value for `null`.** The word `null` sent as a password would be a mistake that nobody sees.
+* **No configuration of paths.** The files are the project's, named in full in each reference; there is no default file and no search.

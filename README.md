@@ -1,0 +1,84 @@
+<p align="center"><img src="assets/logo/sidera.svg" width="96" height="96" alt="sidera: a sidera dial with a yellow course ending on a white star"></p>
+
+# sidera-sops-plugin
+
+The secret source of [sidera](https://github.com/dihedron/sidera) for files encrypted with [SOPS](https://getsops.io) and [age](https://age-encryption.org): a course writes `secret("sops:secrets/prod.yaml#db.password")`, and sidera asks the plugin for the value when an operation needs it. The encrypted files live in the project, next to the courses.
+
+The design is in sidera's repository: §6 and §7 of [sidera-secret-sources.md](https://github.com/dihedron/sidera/blob/main/.specs/sidera-secret-sources.md).
+
+## Status
+
+Version 0.1.0, a preview, for trying the plugin out and commenting on it. Until 1.0.0, its settings may change between releases. It needs sidera 0.10.2 or later.
+
+New in 0.1.0:
+
+- **The backend `sops`**: references `sops:FILE#KEY.PATH`, such as `sops:secrets/prod.yaml#db.users[0].password`, to YAML, JSON, `.env` and INI files of the project. A string gives the string, any other value its JSON.
+- **age identities from one setting**, `age_identity`; nothing is read from the environment or the home directory.
+- **Checked before use**: a file is decrypted once per run, in memory only, and refused if it was changed without `sops`.
+- **The sidera-sops-plugin Manual**, attached to the release as a PDF: setup, operation and architecture and design.
+
+Known limits:
+
+- age only: no PGP, cloud KMS or Vault keys, no SSH keys, no age plugins, and no key groups.
+- One document per YAML file; keys that hold a dot or a bracket cannot be named.
+- The plugin reads; it never encrypts, edits or rotates a file.
+
+## Install
+
+Check the release, then install the binary into a project:
+
+```bash
+repo=https://raw.githubusercontent.com/dihedron/sidera-sops-plugin/main
+curl -fsSLO $repo/packaging/signing-key.asc
+gpg --import signing-key.asc
+gpg --verify checksums.txt.asc checksums.txt      # "Good signature from sidera-sops-plugin packaging"
+sha256sum --check --ignore-missing checksums.txt
+tar xzf sidera-sops-plugin_0.1.0_Linux_x86_64.tar.gz sidera-sops
+sidera plugin install sops@0.1.0 ./sidera-sops
+```
+
+## Use
+
+Encrypt a file for an age recipient (`age-keygen -o keys.txt` prints one), and commit it; never commit `keys.txt`:
+
+```bash
+sops encrypt --age age1... --in-place secrets/prod.yaml
+```
+
+In `sidera.yaml`:
+
+```yaml
+plugins:
+  sops:
+    age_identity: env:SOPS_AGE_KEY    # or file:.state/keys.txt
+```
+
+In a course:
+
+```python
+load("@op//file", "file")
+
+def main(ctx):
+    for h in ctx.fleet.all():
+        file.content(h, path = "/etc/app/db.password", mode = "0600",
+                     secret_data = secret("sops:secrets/prod.yaml#db.password"))
+```
+
+The manual says more: identities, formats, errors, the threat model.
+
+## Build
+
+```bash
+make          # lint, then build for the current platform into dist/
+make test     # tests with coverage and the race detector
+make lab      # sidera itself with the plugin, on a file made by the sops program
+make help     # every target
+```
+
+Building needs Go (the version in `go.mod`), [GoReleaser](https://goreleaser.com) v2 and golangci-lint v2.14.
+
+[RELEASING.md](RELEASING.md) says how a release is made.
+
+## License
+
+AGPL-3.0-only; see [LICENSE](LICENSE). The plugin links the packages of SOPS, which are MPL-2.0. sidera itself is MIT: it runs the plugin as a separate program.

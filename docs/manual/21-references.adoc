@@ -1,0 +1,39 @@
+== Naming secrets
+
+A reference is `sops:FILE#KEY.PATH`, wherever sidera takes a secret: an argument typed secret, a fleet's `password`, a secret parameter on the command line.
+
+[source,python]
+----
+load("@op//file", "file")
+
+def main(ctx):
+    for h in ctx.fleet.all():
+        file.content(h, path = "/etc/app/db.password", mode = "0600",
+                     secret_data = secret("sops:secrets/prod.yaml#db.password"))
+----
+
+=== The file
+
+`FILE` is a path from the project's root. An absolute path, a path that leaves the project with `..`, and a symlink that leads out of it are refused. The extension says how the file is read: `.yaml` or `.yml`, `.json`, `.env`, `.ini`.
+
+=== The key
+
+`KEY.PATH`, after the `#`, is the keys that lead to the value, with a dot between them, and `[n]` for the item of a list, counted from 0:
+
+[source,yaml]
+----
+db:
+  password: ...        # sops:secrets/prod.yaml#db.password
+  users:
+    - name: alice
+      password: ...    # sops:secrets/prod.yaml#db.users[0].password
+----
+
+* In an `.env` file, the key is the variable's name: `sops:app.env#API_KEY`.
+* In an INI file, the first key is the section: `sops:app.ini#db.password`.
+* A string gives its text. Any other value gives its JSON: `5432`, `true`, and for a mapping or a list, the whole of it, `{"name":"alice"}`.
+* A key without a value (`null`) is an error, `not_found`. An empty string is a value.
+
+=== Once per run
+
+The plugin decrypts each file once per run and checks its MAC before it gives any value of it: a file changed without `sops`, even in a value left in the clear, is refused. What it decrypted stays in memory until the run ends, and is written nowhere.

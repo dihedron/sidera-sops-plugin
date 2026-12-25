@@ -1,0 +1,29 @@
+== Access to the files
+
+=== Making a file
+
+Make an age identity, and encrypt a file for its public half, the recipient:
+
+[source,bash]
+----
+age-keygen -o keys.txt          # prints the recipient, age1...
+sops encrypt --age age1... --in-place secrets/prod.yaml
+sops edit secrets/prod.yaml     # with SOPS_AGE_KEY_FILE=keys.txt, to change it later
+----
+
+Commit `secrets/prod.yaml`, and never `keys.txt`. A `.sops.yaml` at the project's root can name the recipients, so that `sops` needs no `--age`; the plugin does not read it.
+
+=== The identity
+
+The plugin has one setting, under `plugins.sops` in the project's `sidera.yaml`:
+
+[source,yaml]
+----
+plugins:
+  sops:
+    age_identity: env:SOPS_AGE_KEY    # or file:.state/keys.txt
+----
+
+`age_identity` is a secret reference, `env:` or `file:`, never the identity itself. Its value is the text of a `keys.txt`: one `AGE-SECRET-KEY-...` per line, with comments and empty lines allowed. A file opens if any of the identities is one of its recipients. Give the controller an identity of its own, so that it can be taken out of the files' recipients without touching the people's.
+
+The plugin uses this setting and nothing else. `SOPS_AGE_KEY`, `SOPS_AGE_KEY_FILE` and `~/.config/sops/age/keys.txt` have no effect by themselves, unlike with the `sops` program. SSH keys and the identities of age plugins (`AGE-PLUGIN-...`) are not accepted.

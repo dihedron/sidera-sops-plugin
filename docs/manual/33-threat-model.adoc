@@ -1,0 +1,27 @@
+== Threat model
+
+[cols="2,3"]
+|===
+| Threat | Answer
+
+| A value leaks through an error, a log or an event
+| Errors hold the file and the key, never a value or the text of the library's errors; the library's logs are off. sidera registers each value with its redactor before it uses it; the tests check that no value appears in an error or an event.
+
+| The identity leaks
+| It comes from an `env:` or `file:` reference, is registered with sidera's redactor, and reaches only this plugin's settings.
+
+| A file outside the project is read, through `..` or a symlink
+| Files are opened through `os.Root`, which refuses both, also when a link changes during the run.
+
+| A file is changed by someone who cannot decrypt it
+| The MAC is checked before any value is given, and covers the values left in the clear too, unless the file was made with `mac_only_encrypted`.
+
+| A file is replaced by a new one, encrypted for the same recipient
+| Not prevented: a recipient is public, and SOPS does not sign. Who may change the project's files may change its courses too: review both in the same way.
+
+| A file makes the plugin run a program or call a server
+| Only age recipients are used, with the identities of the settings; PGP, KMS and Vault recipients are never tried.
+
+| Values left on disk
+| The plugin keeps what it decrypted in memory, for the run, and writes nothing.
+|===

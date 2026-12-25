@@ -1,0 +1,8 @@
+== The code
+
+* `cmd/sidera-sops` is the binary: started by sidera, it serves the plugin protocol through sidera's SDK; started by a person, it answers `version`.
+* `internal/sops/plugin.go` makes the plugin: its name, its settings and its secret source.
+* `internal/sops/source.go` is the source: the identities, the parsing of a location, the reading and decryption of a file with the check of its MAC, and the walk to the value.
+* `internal/command` holds the command line, and `pkg/metadata` the build's version, set at link time.
+
+The plugin reads and decrypts files with the packages of SOPS itself, `github.com/getsops/sops/v3`. sidera starts it with the project's root as its working directory, where it opens files through Go's `os.Root`.

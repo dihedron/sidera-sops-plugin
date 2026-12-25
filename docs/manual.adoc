@@ -1,0 +1,46 @@
+= The sidera-sops-plugin Manual
+sidera
+:doctype: book
+:lang: en
+:toc:
+:toclevels: 1
+:sectnums:
+:imagesdir: common/artwork
+:title-page:
+:title-logo-image: image:logo.png[width=150pt]
+:description: sidera-sops-plugin is the secret source of sidera for SOPS files: it resolves sops: references
+
+[preface]
+== About this manual
+
+It describes sidera-sops-plugin version {revnumber}, built on {revdate}.
+
+sidera-sops-plugin is the secret source of sidera, the agentless automation engine, for files encrypted with SOPS: https://github.com/dihedron/sidera-sops-plugin[]. A course writes `secret("sops:secrets/prod.yaml#db.password")`, and sidera asks the plugin for the value when an operation needs it. Copyright © 2026 Andrea Funtò; the plugin is licensed under the GNU Affero General Public License, version 3 only. Cardo, the face of this manual, is under the SIL Open Font License 1.1. The manual is set by aldvs, in the `sidera` theme.
+
+The manual has three parts. Setup says what a release holds, how to check and install it, and how to encrypt files and give the plugin its key. Operation says how courses name secrets, how it fails, and holds the reference of its settings. Architecture and design says how the plugin is built, for whoever reads its code, and holds its threat model. sidera's own manual covers the engine: courses, secrets in general, and the logbook.
+
+= Setup
+
+include::manual/11-what-it-is.adoc[]
+
+include::manual/12-installing.adoc[]
+
+include::manual/13-file-access.adoc[]
+
+= Operation
+
+include::manual/21-references.adoc[]
+
+include::manual/22-errors-and-limits.adoc[]
+
+include::manual/23-reference.adoc[]
+
+= Architecture and design
+
+include::manual/31-the-code.adoc[]
+
+include::manual/32-decisions.adoc[]
+
+include::manual/33-threat-model.adoc[]
+
+include::manual/34-tests.adoc[]
