@@ -4,6 +4,7 @@ package sops
 
 import (
 	"crypto/sha256"
+	_ "embed"
 	"encoding/hex"
 	"io"
 	"io/fs"
@@ -15,6 +16,9 @@ import (
 	"strings"
 	"testing"
 )
+
+//go:embed testdata/lab.star
+var labCourse string
 
 // TestLab runs sidera itself, as an operator does: a file encrypted by the
 // sops program, the plugin installed in a project, and a course whose request
@@ -51,16 +55,12 @@ func TestLab(t *testing.T) {
 		_, _ = io.WriteString(w, hex.EncodeToString(sum[:]))
 	}))
 	defer srv.Close()
-	write(t, "site.star", `load("@op//http", "http")
-def main(ctx):
-    send = lambda ref: http.request(url = "`+srv.URL+`", secret_body = secret(ref)).out.body
-    return [send("sops:secrets.yaml#db.password"), send("sops:secrets.yaml#db.users[0].password")]
-`)
+	write(t, "main.star", strings.Replace(labCourse, "URL", srv.URL, 1))
 	env := []string{"XDG_DATA_HOME=" + t.TempDir()}
 	sidera := filepath.Join(bin, "sidera")
 	run(env, sidera, "plugin", "install", "sops@0.0.0", filepath.Join(bin, "sidera-sops"))
-	run(env, sidera, "course", "preflight", "site.star")
-	out := run(env, sidera, "course", "apply", "site.star", "-o", "plain", "--dir", "runs")
+	run(env, sidera, "course", "preflight", "main.star")
+	out := run(env, sidera, "course", "apply", "main.star", "-o", "plain", "--dir", "runs")
 	srv.Close() // waits for the handlers
 
 	want := []string{"yaml-db-password", "alice-password"}
