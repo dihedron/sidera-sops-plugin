@@ -8,7 +8,16 @@ The design is in sidera's repository: §6 and §7 of [sidera-secret-sources.md](
 
 ## Status
 
-Version 0.1.0, a preview, for trying the plugin out and commenting on it. Until 1.0.0, its settings may change between releases. It needs sidera 0.10.2 or later.
+Version 0.2.0, a preview, for trying the plugin out and commenting on it. Until 1.0.0, its settings may change between releases. It needs sidera 0.12.0 or later.
+
+New in 0.2.0:
+
+- **The plugin says which versions of sidera it works with**: sidera 0.12.0 compares it before it installs or starts a plugin, and refuses one that does not say it, such as the earlier versions of this one.
+
+Before upgrading:
+
+- Install sidera 0.12.0, then this plugin: `sidera plugin install sops@0.2.0 FILE`.
+- A course may say which versions of the plugin it works with: `REQUIRES = requires(sidera = ">=0.12.0", plugins = {"sops": ">=0.2.0"})`.
 
 New in 0.1.0:
 
@@ -57,6 +66,8 @@ In a course:
 
 ```python
 load("@op//file", "file")
+
+REQUIRES = requires(sidera = ">=0.12.0", plugins = {"sops": ">=0.2.0"})
 
 def main(ctx):
     for h in ctx.fleet.all():

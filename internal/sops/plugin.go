@@ -13,6 +13,7 @@ func Plugin() *sdk.Plugin {
 	return &sdk.Plugin{
 		Name:    "sops",
 		Version: metadata.VersionMajor + "." + metadata.VersionMinor + "." + metadata.VersionPatch,
+		Sidera:  ">=0.12.0",
 		Doc:     "Resolves sops: secret references from SOPS files encrypted with age.",
 		Config:  sdk.Settings[settings](s.configure),
 		Secrets: s,
