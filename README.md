@@ -8,7 +8,16 @@ The design is in sidera's repository: §6 and §7 of [sidera-secret-sources.md](
 
 ## Status
 
-Version 0.2.0, a preview, for trying the plugin out and commenting on it. Until 1.0.0, its settings may change between releases. It needs sidera 0.12.0 or later.
+Version 0.3.0, a preview, for trying the plugin out and commenting on it. Until 1.0.0, its settings may change between releases. It needs sidera 0.13.0 or later.
+
+New in 0.3.0:
+
+- **The range of sidera versions is an interval**, `[0.13.0,)`, as sidera 0.13.0 reads them. The plugin does what it did in 0.2.0.
+
+Before upgrading:
+
+- Install sidera 0.13.0, then this plugin: `sidera plugin install sops@0.3.0 FILE`.
+- Write the ranges of your courses again: `REQUIRES = requires(sidera = "[0.13.0,)", plugins = {"sops": "[0.3.0,)"})`.
 
 New in 0.2.0:
 
@@ -17,7 +26,7 @@ New in 0.2.0:
 Before upgrading:
 
 - Install sidera 0.12.0, then this plugin: `sidera plugin install sops@0.2.0 FILE`.
-- A course may say which versions of the plugin it works with: `REQUIRES = requires(sidera = ">=0.12.0", plugins = {"sops": ">=0.2.0"})`.
+- A course may say which versions of the plugin it works with, in `REQUIRES`.
 
 New in 0.1.0:
 
@@ -67,7 +76,7 @@ In a course:
 ```python
 load("@op//file", "file")
 
-REQUIRES = requires(sidera = ">=0.12.0", plugins = {"sops": ">=0.2.0"})
+REQUIRES = requires(sidera = "[0.13.0,)", plugins = {"sops": "[0.3.0,)"})
 
 def main(ctx):
     for h in ctx.fleet.all():

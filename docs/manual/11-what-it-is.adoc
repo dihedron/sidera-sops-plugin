@@ -6,7 +6,7 @@ The plugin has no operations: it resolves references, and sidera does the rest. 
 
 === What it needs
 
-* sidera 0.12.0 or later. The plugin says so itself, and an older sidera does not check it.
+* sidera 0.13.0 or later. The plugin says so itself, and an older sidera does not check it.
 * Files encrypted for an https://age-encryption.org[age] recipient, in YAML, JSON, `.env` or INI.
 * The age identity that opens them (<<Access to the files>>).
 
