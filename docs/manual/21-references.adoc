@@ -6,6 +6,8 @@ A reference is `sops:FILE#KEY.PATH`, wherever sidera takes a secret: an argument
 ----
 load("@op//file", "file")
 
+REQUIRES = requires(sidera = ">=0.12.0", plugins = {"sops": ">=0.2.0"})
+
 def main(ctx):
     for h in ctx.fleet.all():
         file.content(h, path = "/etc/app/db.password", mode = "0600",
