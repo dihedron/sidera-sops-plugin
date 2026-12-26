@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	filippo.io/age v1.4.0
-	github.com/dihedron/sidera v0.12.0
+	github.com/dihedron/sidera v0.13.0
 	github.com/getsops/sops/v3 v3.13.3
 	github.com/jessevdk/go-flags v1.6.1
 	github.com/joho/godotenv v1.5.1
