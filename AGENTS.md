@@ -48,7 +48,7 @@
 * `*.mk` - The build: `go.mk`, `help.mk` and `release.mk` are identical in sidera, raphael, veho and ligo (keep them in sync with those copies); `Makefile` and `custom.mk` hold this project's settings and targets. Run `make help`.
 
 ## Project Notes
-* **License:** AGPL-3.0-only, as sidera-lxd-plugin. The SOPS library (`github.com/getsops/sops/v3`) is MPL-2.0. sidera stays MIT: it talks to the plugin over gRPC, as to a separate program. Do not copy code from this repository into sidera's.
+* **License:** AGPL-3.0-only, as sidera-lxd-plugin. The SOPS library (`github.com/getsops/sops/v3`) is MPL-2.0. sidera is under the same license (MIT up to 0.15.0), and talks to the plugin over gRPC, as to a separate program. Do not copy code from this repository into sidera's.
 * **The plugin holds the key of the files:** whatever its identity opens, every course of the project may read. The identity comes from `env:` or `file:` only. A value never appears in a log, an error or a result; the engine's redactor is the second line, not the first.
 * **Not the `decrypt` package of SOPS:** it finds keys by itself, in the environment, in the home directory and at the servers a file names. The plugin opens a file's key only with the identities of its setting, and tries no recipient other than age's.
 * **Only the project's files:** they are opened through `os.Root` at the project's root; no path or symlink leaves it.
