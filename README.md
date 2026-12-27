@@ -8,7 +8,14 @@ The design is in sidera's repository: §6 and §7 of [sidera-secret-sources.md](
 
 ## Status
 
-Version 0.3.0, a preview, for trying the plugin out and commenting on it. Until 1.0.0, its settings may change between releases. It needs sidera 0.13.0 or later.
+Version 0.3.1, a preview, for trying the plugin out and commenting on it. Until 1.0.0, its settings may change between releases. It needs sidera 0.13.0 or later.
+
+New in 0.3.1:
+
+- **The manual says more**: how a host's SSH key comes from here (`ssh_key`, with sidera 0.18.0), and how courses take their passwords. It also says how `age` 1.4 makes post-quantum keys, which the plugin opens files for.
+- The plugin does what it did in 0.3.0. It is built with the SDK of sidera 0.17.0.
+
+There is nothing to do before upgrading.
 
 New in 0.3.0:
 
@@ -51,8 +58,8 @@ curl -fsSLO $repo/packaging/signing-key.asc
 gpg --import signing-key.asc
 gpg --verify checksums.txt.asc checksums.txt      # "Good signature from sidera-sops-plugin packaging"
 sha256sum --check --ignore-missing checksums.txt
-tar xzf sidera-sops-plugin_0.3.0_Linux_x86_64.tar.gz sidera-sops
-sidera plugin install sops@0.3.0 ./sidera-sops
+tar xzf sidera-sops-plugin_0.3.1_Linux_x86_64.tar.gz sidera-sops
+sidera plugin install sops@0.3.1 ./sidera-sops
 ```
 
 ## Use
