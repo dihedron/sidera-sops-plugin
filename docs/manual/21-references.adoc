@@ -1,6 +1,6 @@
 == Naming secrets
 
-A reference is `sops:FILE#KEY.PATH`, wherever sidera takes a secret: an argument typed secret, a fleet's `password`, a secret parameter on the command line.
+A reference is `sops:FILE#KEY.PATH`, wherever sidera takes a secret: an argument typed secret, the `password`, `become_password` or `ssh_key` of the fleet, a secret parameter on the command line.
 
 [source,python]
 ----
@@ -39,3 +39,42 @@ db:
 === Once per run
 
 The plugin decrypts each file once per run and checks its MAC before it gives any value of it: a file changed without `sops`, even in a value left in the clear, is refused. What it decrypted stays in memory until the run ends, and is written nowhere.
+
+=== An SSH key for the hosts
+
+From sidera 0.18.0, a host or a group of the fleet names the private key that opens it, and the key may come from here. It is then in no file of the controller, and needs no SSH agent:
+
+[source,python]
+----
+# fleet.star
+group("web", ssh_key = secret("sops:secrets/ssh.yaml#deploy.private_key"))
+host("web1", address = "192.0.2.11", user = "deploy", groups = ["web"])
+----
+
+In YAML, write the key as a block, so that its lines stay as they are, before you encrypt the file:
+
+[source,yaml]
+----
+# secrets/ssh.yaml
+deploy:
+  private_key: |
+    -----BEGIN OPENSSH PRIVATE KEY-----
+    ...
+    -----END OPENSSH PRIVATE KEY-----
+----
+
+sidera reads the key when it first connects to such a host, uses it in memory, and offers that host no other key. The key must have no passphrase.
+
+=== The parameters of a course
+
+A parameter that is a secret takes a reference on the command line, and not the value. The courses of https://github.com/dihedron/sidera-module-library[sidera-module-library] take their passwords so:
+
+[source,bash]
+----
+sidera course apply -f fleet.star -p tls=pki \
+    -p postgres_password=sops:secrets/prod.yaml#pg.postgres \
+    -p replicator_password=sops:secrets/prod.yaml#pg.replicator \
+    patroni/install.star
+----
+
+The logbook keeps the reference, never the value.
