@@ -11,6 +11,8 @@ sops encrypt --age age1... --in-place secrets/prod.yaml
 sops edit secrets/prod.yaml     # with SOPS_AGE_KEY_FILE=keys.txt, to change it later
 ----
 
+`age-keygen` of age 1.4 makes a post-quantum key, whose recipient is long and begins with `age1pq1`; the plugin opens files for either kind. `age-keygen -pq=false` makes one of the earlier kind, for programs that do not know the new one.
+
 Commit `secrets/prod.yaml`, and never `keys.txt`. A `.sops.yaml` at the project's root can name the recipients, so that `sops` needs no `--age`; the plugin does not read it.
 
 === The identity
